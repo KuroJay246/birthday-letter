@@ -115,6 +115,8 @@ main::before{content:"";position:absolute;inset:0;z-index:-3;
  color:var(--greeting);background:#fffaf0;cursor:pointer;font:600 15px Quicksand,sans-serif}
 #again{display:inline-flex;align-items:center;gap:7px;background:var(--greeting);color:white;box-shadow:0 3px 9px #9c214326}
 #again:hover{background:#84133e}
+#again:disabled{visibility:hidden}
+.rewinding .burst{visibility:hidden}
 #again:active{transform:translateY(1px)}
 .letter-actions button:focus-visible{outline:3px solid var(--greeting);outline-offset:2px}
 main{padding-bottom:max(60px,6svh)}
@@ -889,6 +891,7 @@ let returning=false;
 function rewind() {
   if (returning) return;
   returning = true;
+  card.classList.add('rewinding');
   cancelAnimationFrame(frame);
   track.pause();
   finish.pause();
@@ -898,23 +901,29 @@ function rewind() {
   const rect = cake.getBoundingClientRect();
   const dx = card.clientWidth/2-(rect.left+rect.width/2);
   const dy = card.clientHeight/2-(rect.top+rect.height/2);
-  const scale = Math.min(.32,bounds.width/rect.height*.47);
+  // Size the full silhouette, from the wicks to the pedestal, to the pocket.
+  const pocket = back.querySelector('rect');
+  const pocketHeight = bounds.width * pocket.height.baseVal.value / 300;
+  const scale = Math.min(.32, pocketHeight*.72/rect.height);
+  const shiftY = new DOMMatrixReadOnly(getComputedStyle(cake).transform === 'none'
+    ? undefined : getComputedStyle(cake).transform).m42;
   const start = performance.now();
   function tick(now) {
     const t=(now-start)/1000;
     const jump = Math.sin(Math.PI*smooth(t,.07,.85));
     const sink = smooth(t,.16,.54);
-    const lower = smooth(t,.29,.87);
+    const lower = smooth(t,.29,.81);
     const squash = Math.sin(Math.PI*smooth(t,0,.18));
     const size = 1-(1-scale)*sink;
     cake.style.transformOrigin='center';
     cake.style.scale = (size+.04*squash)+' '+(size-.08*squash);
-    cake.style.translate = (dx*sink)+'px '+((dy+rect.height*.04)*lower-jump*rect.height*.14)+'px';
+    const centerY = dy + (1-size)*shiftY;
+    cake.style.translate = (dx*sink)+'px '+(centerY*lower-jump*rect.height*.14)+'px';
     cake.style.rotate = (-6*jump)+'deg';
-    cake.style.opacity = 1-smooth(t,.74,.89);
+    cake.style.opacity = 1-smooth(t,.78,.91);
     footer.style.visibility = t>.16?'hidden':'visible';
-    mail(1-smooth(t,.85,1.19),1-smooth(t,.32,.76));
-    if(t<1.28) return requestAnimationFrame(tick);
+    mail(1-smooth(t,.93,1.24),1-smooth(t,.36,.76));
+    if(t<1.36) return requestAnimationFrame(tick);
     returning = false;
     cake.style.rotate = '';
     footer.style.visibility = '';
@@ -966,6 +975,7 @@ function allowTap() {
 }
 function playCard() {
   cancelAnimationFrame(frame);
+  card.classList.remove('rewinding');
   root.classList.add('playing');
   root.classList.remove('waiting');
   // Completed CSS effects drop out of getAnimations(). Keep their handles for replay.
