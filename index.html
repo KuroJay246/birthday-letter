@@ -196,7 +196,10 @@ p{margin:.65em auto 0;max-width:34em;font:600 clamp(16px,2.3vh,23px)/1.45 Quicks
 .waiting .opening button{pointer-events:auto}
 .opening button{appearance:none;background:none;padding:0;border:0;cursor:pointer;border-radius:16px}
 .opening button:focus-visible{outline:3px solid var(--greeting);outline-offset:6px}
-.opening svg,.mail-back svg{display:block;width:min(65vw,350px,50svh);overflow:visible}
+.opening svg,.mail-back svg{display:block;width:min(95vw,63svh,680px);overflow:visible}
+@media(max-height:500px) and (orientation:landscape){
+ .opening svg,.mail-back svg{width:min(47vw,72svh)}
+}
 .mail-back svg{filter:drop-shadow(0 10px 9px #a61d5024)}
 .inside,.lid{transform-origin:150px 30px}
 .inside{transform:scaleY(0)}
@@ -867,14 +870,16 @@ function mail(open,exit) {
 }
 function emerge(t) {
   const {x,y,shift,height,width} = bounds;
-  const lift = smooth(t,.48,1.31);
-  const grow = smooth(t,.63,1.46);
-  const size = Math.min(.47,width/height*.85);
+  // Keep the pedestal inside the pocket until the lip is below the stand.
+  const lift = smooth(t,.49,1.39);
+  const slide = smooth(t,1.12,1.52);
+  const grow = smooth(t,1.12,1.51);
+  const size = Math.min(.48,width/height*.56);
   const scale = size+(1-size)*grow;
   const startY = y-shift*size-height*.21*size;
-  const arc = Math.sin(lift*Math.PI)*height*.21;
-  mail(smooth(t,0,.65),smooth(t,.95,1.61));
-  cake.style.translate = (x*(1-lift))+'px '+(startY*(1-lift)-arc)+'px';
+  const arc = Math.sin(lift*Math.PI)*height*.20;
+  mail(smooth(t,0,.65),smooth(t,.77,1.36));
+  cake.style.translate = (x*(1-slide))+'px '+(startY*(1-lift)-arc)+'px';
   cake.style.scale = scale;
   cake.style.opacity = smooth(t,.49,.64);
   first.style.transform = 'translateY('+(-45*Math.sin(Math.PI*smooth(t,.92,1.525)))+'px) scaleY('+
@@ -893,21 +898,22 @@ function rewind() {
   const rect = cake.getBoundingClientRect();
   const dx = card.clientWidth/2-(rect.left+rect.width/2);
   const dy = card.clientHeight/2-(rect.top+rect.height/2);
-  const scale = Math.min(.33,bounds.width/rect.width*.59);
+  const scale = Math.min(.32,bounds.width/rect.height*.47);
   const start = performance.now();
   function tick(now) {
     const t=(now-start)/1000;
-    const jump = Math.sin(Math.PI*smooth(t,.07,.66));
-    const sink = smooth(t,.21,.83);
+    const jump = Math.sin(Math.PI*smooth(t,.07,.85));
+    const sink = smooth(t,.16,.54);
+    const lower = smooth(t,.29,.87);
     const squash = Math.sin(Math.PI*smooth(t,0,.18));
     const size = 1-(1-scale)*sink;
     cake.style.transformOrigin='center';
     cake.style.scale = (size+.04*squash)+' '+(size-.08*squash);
-    cake.style.translate = (dx*sink)+'px '+((dy+rect.height*.07)*sink-jump*rect.height*.19)+'px';
+    cake.style.translate = (dx*sink)+'px '+((dy+rect.height*.04)*lower-jump*rect.height*.14)+'px';
     cake.style.rotate = (-6*jump)+'deg';
-    cake.style.opacity = 1-smooth(t,.66,.83);
+    cake.style.opacity = 1-smooth(t,.74,.89);
     footer.style.visibility = t>.16?'hidden':'visible';
-    mail(1-smooth(t,.76,1.16),1-smooth(t,0,.58));
+    mail(1-smooth(t,.85,1.19),1-smooth(t,.32,.76));
     if(t<1.28) return requestAnimationFrame(tick);
     returning = false;
     cake.style.rotate = '';
@@ -919,28 +925,38 @@ function rewind() {
 window.addEventListener('resize',measure);
 
 let timeline = [];
-let frame, closing = false, closedAt = 0;
+let frame, closing = false;
 function closeNote() {
   if (closing || closeLetter.hidden) return;
   closing = true;
   closeLetter.hidden = true;
-  closedAt = track.currentTime;
-  finish.play().catch(()=>{});
+  const start = performance.now();
+  // Closing is a separate scene. Reading can outlast the song.
+  finish.play().then(sync).catch(() => {
+    function silentEnding(now) {
+      if (returning || !closing) return;
+      const time = hold + (now-start)*rate/1000;
+      draw(time);
+      if (time < 10.6) frame = requestAnimationFrame(silentEnding);
+    }
+    frame = requestAnimationFrame(silentEnding);
+  });
+}
+function draw(time) {
+  for (const a of timeline) a.currentTime = Math.min(time * 1000, a.effect.getComputedTiming().endTime);
 }
 function sync() {
   cancelAnimationFrame(frame);
+  if (returning) return;
   const clock = track.currentTime * rate;
   if (clock < 1.85 || front.style.visibility !== 'hidden') emerge(clock);
   again.disabled = clock < 1.72;
   const elapsed = Math.max(0,clock-.92);
-  if (!closing && elapsed >= 4.81) {
-    closeLetter.hidden = false;
-    if (elapsed >= 9.31) closeNote();
-  }
-  const endingTime = finish.paused && !finish.ended ? track.currentTime - closedAt : finish.currentTime;
-  const time = closing ? hold + Math.max(0, endingTime) * rate : Math.min(hold,elapsed);
-  for (const a of timeline) a.currentTime = Math.min(time * 1000, a.effect.getComputedTiming().endTime);
-  if (!track.paused && time < 10.6) frame = requestAnimationFrame(sync);
+  if (!closing && elapsed >= 4.81) closeLetter.hidden = false;
+  const time = closing ? hold + finish.currentTime * rate : Math.min(hold,elapsed);
+  draw(time);
+  if (closing ? time < 10.6 && !finish.paused : time < hold && !track.paused)
+    frame = requestAnimationFrame(sync);
 }
 function allowTap() {
   root.classList.add('waiting');
@@ -979,9 +995,6 @@ track.addEventListener('playing', () => {
 closeLetter.onclick = closeNote;
 play.onclick = playCard;
 again.onclick = rewind;
-card.addEventListener('click', e => {
-  if (!returning && e.target.closest('.note')) closeNote();
-});
 </script>
 </body>
 </html>
