@@ -83,10 +83,11 @@ main::before{content:"";position:absolute;inset:0;z-index:-3;
  3%,96%{opacity:1;transform:scale(1)}
 }
 @keyframes letter{
- 0%,5%,92%,100%{opacity:0;transform:translateY(126px) scale(.39)}
- 6%,91%{opacity:1;transform:translateY(120px) scale(.39)}
- 11%{opacity:1;transform:translateY(-31px) rotate(-5deg) scale(.42)}
- 14%,86%{opacity:1;transform:translateY(-5px) rotate(2deg) scale(.41)}
+ 0%,98%,100%{opacity:1;transform:translateY(139px) scale(.39)}
+ 5%,93%{opacity:1;transform:translateY(105px) scale(.39)}
+ 10%,90%{opacity:1;transform:translateY(53px) scale(.39)}
+ 14%,87%{opacity:1;transform:translateY(-28px) rotate(-4deg) scale(.405)}
+ 16%,86%{opacity:1;transform:translateY(-12px) rotate(1deg) scale(.41)}
  21%{opacity:1;transform:translateY(214px) rotate(-1.5deg) scale(.95)}
  24%,81%{opacity:1;transform:translateY(195px) scale(.93)}
  38%,68%{opacity:1;transform:translateY(217px) scale(.96)}
@@ -1073,12 +1074,13 @@ function emerge(t) {
   const grow = smooth(t,1.12,1.51);
   const size = Math.min(.48,width/height*.56);
   const scale = size+(1-size)*grow;
-  const startY = y-shift*size-height*.21*size;
+  const startY = y-shift*size-height*.06*size;
   const arc = Math.sin(lift*Math.PI)*height*.20;
   mail(smooth(t,.05,.70),smooth(t,.77,1.36));
   cake.style.translate = (x*(1-slide))+'px '+(startY*(1-lift)-arc)+'px';
   cake.style.scale = scale;
-  cake.style.opacity = smooth(t,.49,.64);
+  cake.style.opacity = 1;
+  cake.style.clipPath = t < 1.1 ? 'inset(0 0 '+(50*(1-smooth(t,.48,.94)))+'% 0)' : 'none';
   first.style.transform = 'translateY('+(-45*Math.sin(Math.PI*smooth(t,.948,1.555)))+'px) scaleY('+
     (1-.052*Math.sin(Math.PI*smooth(t,1.54,1.74)))+')';
 }
@@ -1288,9 +1290,9 @@ const sparks = Array.from({length:22},(_,i)=>{
   return star;
 });
 function openCake(t) {
-  if (t<3.82 || t>7.18) surprise.setAttribute('clip-path','url(#lip)');
+  if (t<4.02 || t>7.20) surprise.setAttribute('clip-path','url(#lip)');
   else surprise.removeAttribute('clip-path');
-  const reveal = smooth(t,3.09,3.57)*(1-smooth(t,7.43,7.81));
+  const reveal = smooth(t,3.09,3.57)*(1-smooth(t,7.55,7.84));
   const angle = reveal*1.42;
   const tilt = Math.sin(angle);
   const thickness = Math.cos(angle);
