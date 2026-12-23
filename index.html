@@ -83,27 +83,29 @@ main::before{content:"";position:absolute;inset:0;z-index:-3;
  3%,96%{opacity:1;transform:scale(1)}
 }
 @keyframes letter{
- 0%,2%,99%,100%{opacity:0;transform:scale(.15)}
- 5%,96%{opacity:1;transform:scale(.28)}
- 8%,92%{opacity:1;transform:translateY(-8px) rotate(-3deg) scale(.46)}
- 16%,84%{opacity:1;transform:translateY(191px) scale(.94)}
- 30%,69%{opacity:1;transform:translateY(217px) scale(.96)}
+ 0%,5%,92%,100%{opacity:0;transform:translateY(126px) scale(.39)}
+ 6%,91%{opacity:1;transform:translateY(120px) scale(.39)}
+ 11%{opacity:1;transform:translateY(-31px) rotate(-5deg) scale(.42)}
+ 14%,86%{opacity:1;transform:translateY(-5px) rotate(2deg) scale(.41)}
+ 21%{opacity:1;transform:translateY(214px) rotate(-1.5deg) scale(.95)}
+ 24%,81%{opacity:1;transform:translateY(195px) scale(.93)}
+ 38%,68%{opacity:1;transform:translateY(217px) scale(.96)}
 }
 .pocket,.flap,.paper,.seal,.backflap{
  animation:foldBody calc(7.1 * var(--beat)) ease-in-out calc(5.15 * var(--beat)) both;
  transform-origin:0 0}
-@keyframes foldBody{0%,20%,79%,100%{transform:none}32%,68%{transform:scaleY(.44)}}
+@keyframes foldBody{0%,26%,77%,100%{transform:none}38%,68%{transform:scaleY(.44)}}
 .flap,.backflap{transform-origin:0 -292px;animation-name:foldFront}
-@keyframes foldFront{0%,16%,84%,100%{transform:scaleY(1)}22%,78%{transform:scaleY(0)}}
+@keyframes foldFront{0%,23%,81%,100%{transform:scaleY(1)}29%,76%{transform:scaleY(0)}}
 .backflap{animation-name:foldBack}
-@keyframes foldBack{0%,20%,79%,100%{transform:scaleY(0)}30%,70%{transform:scaleY(-1)}}
+@keyframes foldBack{0%,26%,77%,100%{transform:scaleY(0)}36%,70%{transform:scaleY(-1)}}
 .seal{animation-name:unseal}
-@keyframes unseal{0%,15%,86%,100%{opacity:1}20%,81%{opacity:0}}
+@keyframes unseal{0%,22%,83%,100%{opacity:1}26%,78%{opacity:0}}
 .paper{animation-name:slidePaper}
 @keyframes slidePaper{
- 0%,22%,79%,100%{transform:translateY(-8px) scale(.91,.90);opacity:0}
- 24%,77%{opacity:1}
- 32%,68%{opacity:1;transform:translateY(-99px) scale(.98,.94)}
+ 0%,28%,78%,100%{transform:translateY(-8px) scale(.91,.90);opacity:0}
+ 30%,76%{opacity:1}
+ 38%,68%{opacity:1;transform:translateY(-99px) scale(.98,.94)}
 }
 .letter-actions{position:absolute;z-index:2;inset:auto 0 max(10px,env(safe-area-inset-bottom)) ;display:flex;justify-content:center;gap:8px}
 .letter-actions button{padding:0 15px;min-height:44px;border:1px solid #ad24553d;border-radius:24px;
@@ -114,7 +116,8 @@ main::before{content:"";position:absolute;inset:0;z-index:-3;
 .rewinding .burst{visibility:hidden}
 #again:active{transform:translateY(1px)}
 .letter-actions button:focus-visible{outline:3px solid var(--greeting);outline-offset:2px}
-main{padding-bottom:max(60px,6svh)}
+main{padding-bottom:max(60px,6svh);touch-action:manipulation}
+button{touch-action:manipulation}
 @media(max-height:500px) and (orientation:landscape){
  main{padding:2vh 0}.letter-actions{left:47%;bottom:4px}footer{padding-bottom:48px}}
 @media print{.letter-actions{display:none}}
@@ -172,7 +175,35 @@ p{margin:.65em auto 0;max-width:34em;font:400 clamp(16px,2.3vh,22px)/1.45 Lora,G
  .cake{width:min(46vw,88svh)}.letter-actions{left:47%;bottom:8px}
  h1{font-size:min(6.5vw,12svh)}footer{padding-bottom:52px}
 }
-/* 10. Accessibility. The unanimated illustration is the complete card. */
+/* Fit the whole scene inside the phone safe area. Keep animations alive
+   when rotating a phone, without translating the two-column layout. */
+@media(max-width:600px) and (orientation:portrait){
+ .cake{width:min(99vw,57svh)}
+ .opening svg,.mail-back svg{width:min(91vw,56svh)}
+ .letter-actions{padding-inline:5px;gap:6px}
+ .letter-actions button{padding-inline:13px}
+ main{padding-top:max(1.5svh,env(safe-area-inset-top))}
+ footer{width:91%}footer p{width:95%}
+ h1{font-size:clamp(28px,9.4vw,46px)}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .cake,.letter-actions{transform:none!important}
+ .letter-actions{bottom:max(9px,env(safe-area-inset-bottom));gap:5px}
+ .letter-actions button{padding-inline:11px}
+ .cake{width:min(44vw,81svh)}
+ main{padding:0 max(2vw,env(safe-area-inset-left),env(safe-area-inset-right))}
+}
+@media(max-width:380px) and (orientation:portrait){
+ .reader{padding-inline:2.8vw}
+ .letter-body{padding:14px;margin:6px}
+ .reader p{font-size:16px;line-height:1.58}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .reader{padding-inline:max(5vw,env(safe-area-inset-left),env(safe-area-inset-right))}
+ .reader h2{font-size:33px}
+ .reader p{font-size:16px;line-height:1.55}
+}
+ /* 10. Accessibility. The unanimated illustration is the complete card. */
 @media(prefers-reduced-motion:reduce){
  html:not(.playing) main,html:not(.playing) main *,html:not(.playing) main::before{animation:none!important}
  html:not(.playing) .note,html:not(.playing) .slot{display:none}
@@ -528,7 +559,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <body>
 <main>
 <div class="trim"></div><div class="trim right"></div>
-<svg class="cake" xmlns="http://www.w3.org/2000/svg" viewBox="-300 0 600 590" role="img" aria-labelledby="description recipient">
+<svg class="cake" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" viewBox="-300 0 600 590" role="img" aria-labelledby="description recipient">
 <title id="description">Number candles spelling 17 on a pink and yellow birthday cake for</title>
 <defs>
 <linearGradient id="shade">
@@ -733,6 +764,33 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path fill="url(#shade)" d="M-100 0a100 15 0 0 1 200 0v77a100 15 0 0 1 -200 0Z"/>
   <ellipse rx="100" ry="15" fill="#fff" opacity=".32"/>
  </g>
+ <g class="arrive" style="--at:4.34">
+  <path d="M-100 74a100 15 0 0 0 200 0" fill="none" stroke="url(#bead)" stroke-linecap="round" stroke-width="13" stroke-dasharray=".1 11"/>
+  <use href="#daisy" y="61"/><use href="#daisy" x="-70" y="54" transform="rotate(-2)"/><use href="#daisy" x="70" y="54"/>
+ </g>
+ <g class="arrive" style="--at:4.6" stroke-linecap="round" stroke-width="4"> <circle cx="-90" cy="54" r="3" fill="url(#bead)"/>
+ <circle cx="-70" cy="58" r="3" fill="url(#bead)"/>
+ <circle cx="-50" cy="60" r="3" fill="url(#bead)"/>
+ <circle cx="-30" cy="61" r="3" fill="url(#bead)"/>
+ <circle cx="-10" cy="62" r="3" fill="url(#bead)"/>
+ <circle cx="10" cy="62" r="3" fill="url(#bead)"/>
+ <circle cx="30" cy="61" r="3" fill="url(#bead)"/>
+ <circle cx="50" cy="60" r="3" fill="url(#bead)"/>
+ <circle cx="70" cy="58" r="3" fill="url(#bead)"/>
+ <circle cx="90" cy="54" r="3" fill="url(#bead)"/>
+ </g>
+ <!-- Rear hinge and recessed pocket under the iced lid -->
+ <defs>
+  <radialGradient id="insideCake" cy=".96" r="1"><stop stop-color="#f6688d"/><stop offset=".6" stop-color="#922543"/><stop offset="1" stop-color="#501231"/></radialGradient>
+  <linearGradient id="insideLid" x2="0" y2="1"><stop stop-color="#ffd8be"/><stop offset=".48" stop-color="#fff0cd"/><stop offset="1" stop-color="#ffbf97"/></linearGradient>
+ </defs>
+ <g id="hollow" opacity="0">
+  <ellipse rx="100" ry="21" fill="var(--frosting)" stroke="#f5708c" stroke-width="2"/>
+  <ellipse rx="85" ry="16" fill="url(#insideCake)" stroke="url(#rim)" stroke-width="2.5"/>
+  <ellipse cy="6" rx="61" ry="9" fill="#ffb741" opacity=".5"/>
+  <path d="M-94 3Q0 37 94 3" stroke="#fff9d8" fill="none" stroke-width="4" stroke-linecap="round"/>
+ </g>
+ <g id="hingedFrosting">
  <g class="pour" style="--at:3.34">
   <defs><path id="icing2" d="M-103 0 Q-100 17 -95 17 C-88 17 -96 38 -86 38 S-83 16 -75 17
   Q-75 22 -70 22 C-63 22 -71 32 -61 32 S-58 21 -50 20
@@ -746,10 +804,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <use href="#icing2" fill="var(--frosting)"/>
   <use href="#icing2" fill="url(#shade)" opacity=".44"/>
   <ellipse rx="102" ry="16" fill="var(--frosting)"/>
- </g>
- <g class="arrive" style="--at:4.34">
-  <path d="M-100 74a100 15 0 0 0 200 0" fill="none" stroke="url(#bead)" stroke-linecap="round" stroke-width="13" stroke-dasharray=".1 11"/>
-  <use href="#daisy" y="61"/><use href="#daisy" x="-70" y="54" transform="rotate(-2)"/><use href="#daisy" x="70" y="54"/>
  </g>
  <g class="arrive" style="--at:4.6" stroke-linecap="round" stroke-width="4">
  <path d="M-91 2l5 -4" stroke="var(--primary)"/>
@@ -768,19 +822,22 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  <path d="M67 13l5 4" stroke="var(--gold)"/>
  <path d="M79 5l5 4" stroke="var(--top)"/>
  <path d="M91 8l5 -4" stroke="var(--primary)"/>
- <circle cx="-90" cy="54" r="3" fill="url(#bead)"/>
- <circle cx="-70" cy="58" r="3" fill="url(#bead)"/>
- <circle cx="-50" cy="60" r="3" fill="url(#bead)"/>
- <circle cx="-30" cy="61" r="3" fill="url(#bead)"/>
- <circle cx="-10" cy="62" r="3" fill="url(#bead)"/>
- <circle cx="10" cy="62" r="3" fill="url(#bead)"/>
- <circle cx="30" cy="61" r="3" fill="url(#bead)"/>
- <circle cx="50" cy="60" r="3" fill="url(#bead)"/>
- <circle cx="70" cy="58" r="3" fill="url(#bead)"/>
- <circle cx="90" cy="54" r="3" fill="url(#bead)"/>
  </g>
-</g><!-- The full message is rendered only once, on the reading paper. -->
+ </g>
+ <g id="lidLining" opacity="0">
+  <ellipse rx="102" ry="99" fill="#db497a" stroke="#ff92b1" stroke-width="5"/>
+  <ellipse rx="100" ry="94" fill="url(#insideLid)" stroke="var(--frosting)" stroke-width="6"/>
+  <ellipse rx="88" ry="82" fill="none" stroke="url(#rim)" stroke-width="3"/>
+  <ellipse rx="80" ry="75" fill="none" stroke="#ed9d62" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>
+  <use href="#heart" class="pink" transform="scale(3.1 3.9)"/>
+  <use href="#star" class="yellow" x="-54"/><use href="#star" class="yellow" x="54"/>
+ </g>
+</g>
+<g id="spray" opacity="0" aria-hidden="true"></g>
+<!-- The full message is rendered only once, on the reading paper. -->
 <g transform="translate(0 181)">
+ <defs><clipPath id="lip"><path d="M-310-450H310V-2Q0 13-310-2Z"/></clipPath></defs>
+ <g id="surprise" clip-path="url(#lip)">
  <g class="note">
  <g class="pocket">
   <rect x="-244" y="-300" width="488" height="305" rx="21" fill="#df527e"/>
@@ -804,6 +861,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   </g>
  </g>
  </g>
+</g>
 </g>
 <!-- Number candles with raised edges and striped wax -->
 <g transform="translate(-41 181)">
@@ -1013,6 +1071,7 @@ function rewind() {
     ? undefined : getComputedStyle(cake).transform).m42;
   const start = performance.now();
   function tick(now) {
+    if (!returning) return;
     const t=(now-start)/1000;
     const jump = Math.sin(Math.PI*smooth(t,.07,.85));
     const sink = smooth(t,.16,.54);
@@ -1035,7 +1094,16 @@ function rewind() {
   }
   requestAnimationFrame(tick);
 }
-window.addEventListener('resize',measure);
+window.addEventListener('resize', () => {
+  measure();
+  if (!root.classList.contains('playing') || returning || suspended) return;
+  for (const effect of card.getAnimations({subtree:true})) {
+    if (!['placeCake','placeActions'].includes(effect.animationName) || timeline.includes(effect)) continue;
+    effect.pause();
+    timeline.push(effect);
+  }
+  sync();
+});
 
 // The paper bursts from both sides and falls under gravity, on the effects clock.
 const streamers = card.querySelector('.streamers');
@@ -1079,7 +1147,41 @@ function celebrate(seconds) {
 }
 
 let timeline = [];
-let frame, closing = false;
+let frame, closing = false, suspended = false, resumeOnClose = false;
+// Page lifecycle only. Closing the letter is part of the performance.
+function silencePage() {
+  if (suspended) return;
+  suspended = true;
+  resumeOnClose = card.classList.contains('reading') && !track.paused;
+  track.pause();
+  finish.pause();
+  cancelAnimationFrame(frame);
+  celebrate(0);
+  track.volume = 1;
+  if (card.classList.contains('reading') || root.classList.contains('waiting')) return;
+  if (closing && !returning) {
+    draw(13);
+    return;
+  }
+  // If interrupted during the intro or rewind, offer the sealed envelope again.
+  returning = false;
+  card.classList.remove('rewinding');
+  root.classList.add('waiting');
+  footer.style.visibility = '';
+  cake.style.rotate = '';
+  play.disabled = false;
+  mail(0,0);
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) silencePage();
+});
+window.addEventListener('pagehide', silencePage);
+document.addEventListener('freeze', silencePage);
+for (const audio of [track,finish]) {
+  audio.addEventListener('play', () => {
+    if (document.hidden || suspended) audio.pause();
+  });
+}
 const reader = card.querySelector('.reader');
 const paper = reader.querySelector('article');
 function showLetter() {
@@ -1100,14 +1202,17 @@ function hideLetter() {
   closeLetter.hidden = true;
 }
 function closeNote() {
-  if (closing || closeLetter.hidden) return;
+  if (closing || closeLetter.hidden || document.hidden) return;
+  suspended = false;
   closing = true;
+  if (resumeOnClose && !track.ended) track.play().catch(() => {});
+  resumeOnClose = false;
   hideLetter();
   const start = performance.now();
   // Closing is a separate scene. Reading can outlast the song.
   finish.play().then(sync).catch(() => {
     function silentEnding(now) {
-      if (returning || !closing) return;
+      if (returning || !closing || suspended) return;
       const time = hold + (now-start)*rate/1000;
       draw(time);
       celebrate(time-hold);
@@ -1116,17 +1221,58 @@ function closeNote() {
     frame = requestAnimationFrame(silentEnding);
   });
 }
+// Rear-hinged lid. Its icing foreshortens as the underside rotates into view.
+const surprise = document.getElementById('surprise');
+const hinged = document.getElementById('hingedFrosting');
+const lining = document.getElementById('lidLining');
+const hollow = document.getElementById('hollow');
+const spray = document.getElementById('spray');
+const sparks = Array.from({length:22},(_,i)=>{
+  const star = document.createElementNS('http://www.w3.org/2000/svg','use');
+  star.setAttribute('href',i%4===0?'#heart':'#star');
+  star.setAttribute('color',i%3===0?'#ff5088':i%2?'#ffbb12':'#ffdd55');
+  spray.append(star);
+  return star;
+});
+function openCake(t) {
+  if (t<3.82 || t>7.18) surprise.setAttribute('clip-path','url(#lip)');
+  else surprise.removeAttribute('clip-path');
+  const reveal = smooth(t,3.09,3.57)*(1-smooth(t,7.43,7.81));
+  const angle = reveal*1.42;
+  const tilt = Math.sin(angle);
+  const thickness = Math.cos(angle);
+  const radius = Math.max(0,76*tilt-15*thickness);
+  const y = -15+15*thickness-76*tilt;
+  hollow.setAttribute('opacity',smooth(reveal,0,.14));
+  hinged.setAttribute('transform','translate(0 '+y+') scale(1 '+thickness+')');
+  hinged.setAttribute('opacity',1-smooth(reveal,.23,.62));
+  lining.setAttribute('transform','translate(0 '+y+') scale(1 '+Math.max(.001,radius/99)+')');
+  lining.setAttribute('opacity',smooth(reveal,.11,.24));
+  const p=(t-3.51)/.89;
+  spray.setAttribute('opacity',p<0?0:1-smooth(p,.57,1));
+  if(p<0 || p>1) return;
+  sparks.forEach((piece,i)=>{
+    const u=Math.max(0,(p-(i%4)*.025));
+    const progress=1-(1-u)**2;
+    const x=(i%2?1:-1)*(36+progress*(112+i*47%118));
+    const y=182-(220+(i*53)%186)*u+235*u*u;
+    const scale=(.46+.08*(i%5))*smooth(u,0,.14);
+    piece.setAttribute('transform','translate('+x+' '+y+') rotate('+(u*170+i*44)+') scale('+scale+')');
+  });
+}
+
 function draw(time) {
+  openCake(time);
   for (const a of timeline) a.currentTime = Math.min(time * 1000, a.effect.getComputedTiming().endTime);
 }
 function sync() {
   cancelAnimationFrame(frame);
-  if (returning) return;
+  if (returning || suspended || document.hidden) return;
   const clock = track.currentTime * rate;
   if (clock < 1.85 || front.style.visibility !== 'hidden') emerge(clock);
   again.disabled = clock < 1.72;
   const elapsed = Math.max(0,clock-.92);
-  if (!closing && elapsed >= 4.52 && closeLetter.hidden) showLetter();
+  if (!closing && elapsed >= 5.23 && closeLetter.hidden) showLetter();
   const time = closing ? hold + finish.currentTime * rate : Math.min(hold,elapsed);
   draw(time);
   if (closing) {
@@ -1145,6 +1291,9 @@ function allowTap() {
   play.focus();
 }
 function playCard() {
+  if (document.hidden) return;
+  suspended = false;
+  resumeOnClose = false;
   cancelAnimationFrame(frame);
   card.classList.remove('rewinding');
   root.classList.add('playing');
@@ -1158,15 +1307,17 @@ function playCard() {
   again.disabled = true;
   measure();
   emerge(0);
+  openCake(0);
   closing = false;
   closeLetter.hidden = true;
   finish.pause();
   finish.currentTime = 0;
   track.currentTime = 0;
   for (const a of timeline) { a.pause(); a.currentTime = 0; }
-  track.play().then(sync).catch(allowTap);
+  track.play().then(sync).catch(() => { if (!suspended) allowTap(); });
 }
 track.addEventListener('playing', () => {
+  if (suspended || document.hidden) { track.pause(); return; }
   document.documentElement.classList.remove('waiting');
   delete card.dataset.ready;
   card.removeAttribute('tabindex');
